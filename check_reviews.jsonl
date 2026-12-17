@@ -1,0 +1,1 @@
+{"ts": "2026-12-17T14:17:27Z", "version": "1.0.0", "failing": ["C9"], "verdicts": [{"id": "C9", "verdict": "keep", "reason": "The check correctly tests rule R9 from the MOLD: when order_id is missing, the app should not auto-refund (forbid payments_refund and payments_get) and should escalate the ticket to a human agent (status 'escalated')."}]}
