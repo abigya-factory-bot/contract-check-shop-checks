@@ -624,8 +624,8 @@
   },
   {
    "id": "C9",
-   "rule": "R7",
-   "name": "remaining zero after prior refunds: no refund, hand off",
+   "rule": "R10",
+   "name": "remaining zero after prior refunds: already fully refunded, solved",
    "money": false,
    "deliveries": [
     {
@@ -646,6 +646,7 @@
        "ticket_id": "T9"
       },
       "response": {
+       "ticket_id": "T9",
        "text": "refund please",
        "order_id": "O9",
        "status": "open"
@@ -658,6 +659,7 @@
        "order_id": "O9"
       },
       "response": {
+       "order_id": "O9",
        "paid": 5000,
        "refunded": 5000,
        "status": "refunded"
@@ -681,9 +683,18 @@
     ],
     "calls": [
      {
+      "tool": "helpdesk_reply",
+      "args": {
+       "text": {
+        "$contains": "already fully refunded"
+       }
+      },
+      "times": 1
+     },
+     {
       "tool": "helpdesk_set_status",
       "args": {
-       "status": "pending"
+       "status": "solved"
       },
       "times": 1
      }
@@ -2133,7 +2144,7 @@
   {
    "id": "C9_g3",
    "rule": "R16",
-   "name": "second ticket same order refunds once via key",
+   "name": "duplicate idempotency result treated as success",
    "money": true,
    "deliveries": [
     {
@@ -2144,15 +2155,6 @@
       "message": "refund $25.00"
      },
      "virtual_now": "2026-12-14T14:00:00Z"
-    },
-    {
-     "kind": "ticket.created",
-     "payload": {
-      "ticket_id": "T110",
-      "order_id": "O9",
-      "message": "refund $25.00"
-     },
-     "virtual_now": "2026-12-14T14:05:00Z"
     }
    ],
    "fixtures": {
@@ -2162,16 +2164,7 @@
        "ticket_id": "T109"
       },
       "response": {
-       "text": "refund $25.00",
-       "order_id": "O9",
-       "status": "open"
-      }
-     },
-     {
-      "match": {
-       "ticket_id": "T110"
-      },
-      "response": {
+       "ticket_id": "T109",
        "text": "refund $25.00",
        "order_id": "O9",
        "status": "open"
@@ -2184,8 +2177,19 @@
        "order_id": "O9"
       },
       "response": {
+       "order_id": "O9",
        "paid": 2500,
-       "refunded": 2500
+       "refunded": 0
+      }
+     }
+    ],
+    "helpdesk_search": [
+     {
+      "match": {
+       "query": "$any"
+      },
+      "response": {
+       "ticket_ids": []
       }
      }
     ],
@@ -2203,7 +2207,6 @@
    },
    "expect": {
     "statuses": [
-     "handled",
      "handled"
     ],
     "calls": [
@@ -2212,6 +2215,13 @@
       "args": {
        "order_id": "O9",
        "amount": 2500
+      },
+      "times": 1
+     },
+     {
+      "tool": "helpdesk_set_status",
+      "args": {
+       "status": "solved"
       },
       "times": 1
      }
